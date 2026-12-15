@@ -1,0 +1,11 @@
+import express from 'express';import mongoose from 'mongoose';import cors from 'cors';import dotenv from 'dotenv';dotenv.config();
+const app=express();app.use(cors());app.use(express.json());
+const busSchema=new mongoose.Schema({busNumber:{type:String,required:true,unique:true},registrationNumber:{type:String,required:true},capacity:{type:Number,required:true,min:1},routeName:{type:String,required:true},status:{type:String,enum:['Active','Maintenance','Inactive'],default:'Active'}},{timestamps:true});
+const Bus=mongoose.model('Bus',busSchema);
+app.get('/api/health',(req,res)=>res.json({status:'ok',message:'TransitIQ API is running'}));
+app.get('/api/buses',async(req,res)=>{try{res.json(await Bus.find().sort({createdAt:-1}))}catch(e){res.status(500).json({message:e.message})}});
+app.post('/api/buses',async(req,res)=>{try{const bus=await Bus.create(req.body);res.status(201).json(bus)}catch(e){res.status(400).json({message:e.message})}});
+app.get('/api/buses/:id',async(req,res)=>{try{const bus=await Bus.findById(req.params.id);if(!bus)return res.status(404).json({message:'Bus not found'});res.json(bus)}catch(e){res.status(400).json({message:'Invalid bus ID'})}});
+app.put('/api/buses/:id',async(req,res)=>{try{const bus=await Bus.findByIdAndUpdate(req.params.id,req.body,{new:true,runValidators:true});if(!bus)return res.status(404).json({message:'Bus not found'});res.json(bus)}catch(e){res.status(400).json({message:e.message})}});
+app.delete('/api/buses/:id',async(req,res)=>{try{const bus=await Bus.findByIdAndDelete(req.params.id);if(!bus)return res.status(404).json({message:'Bus not found'});res.json({message:'Bus deleted'})}catch(e){res.status(400).json({message:'Invalid bus ID'})}});
+const PORT=process.env.PORT||5000;mongoose.connect(process.env.MONGO_URI).then(()=>app.listen(PORT,()=>console.log(`API running on ${PORT}`))).catch(e=>console.error('MongoDB connection failed:',e.message));
