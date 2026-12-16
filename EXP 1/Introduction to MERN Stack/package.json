@@ -1,0 +1,19 @@
+{
+  "name": "qr-bus-management",
+  "version": "1.0.0",
+  "description": "QR-Integrated Attendance and Smart College Bus Management System (MERN Stack)",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "start:server": "npm --prefix server start",
+    "build:client": "npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "test:e2e": "npm --prefix server run test:e2e",
+    "dev": "concurrently -n SERVER,CLIENT -c blue,teal \"npm run dev:server\" \"npm run dev:client\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
